@@ -1,0 +1,45 @@
+{
+  "identifier": "C5815750-4BB8-4F93-85DC-9F31EBDB9D95",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "34F53B60-1129-46A3-84EA-89CED0F2B9A2",
+      "localizations": [
+        { "description": "", "displayName": "Thought Meadow Plus", "locale": "en_US" },
+        { "description": "", "displayName": "مرج الأفكار Plus", "locale": "ar" }
+      ],
+      "name": "Thought Meadow Plus",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "5.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "105E2594-2C1C-469F-B653-D132A0BA012E",
+          "introductoryOffer": {
+            "internalID": "EC7B2D36-BEA3-41D4-9458-3D2F69BFA5AD",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            { "description": "iCloud notes and shared checklists", "displayName": "Thought Meadow Plus", "locale": "en_US" },
+            { "description": "ملاحظات iCloud وقوائم مشتركة", "displayName": "مرج الأفكار Plus", "locale": "ar" }
+          ],
+          "productID": "com.alawyadnan.waraqa.plus.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Thought Meadow Plus Monthly",
+          "subscriptionGroupID": "34F53B60-1129-46A3-84EA-89CED0F2B9A2",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": { "major": 3, "minor": 0 }
+}

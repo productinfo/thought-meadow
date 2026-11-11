@@ -13,12 +13,14 @@ struct WaraqaRoot: View {
     // Updating an input refreshes localized strings without discarding navigation or sheet state.
     let language: String
     @EnvironmentObject private var store: NotebookStore
+    @EnvironmentObject private var invitations: CloudShareInbox
     @Environment(\.scenePhase) private var phase
     @AppStorage(BackupExportHistory.defaultsKey) private var lastBackupExport = 0.0
     @ViewState private var path: [String] = []
     @ViewState private var view = "all"
     @ViewState private var query = ""
     @ViewState private var settings = false
+    @ViewState private var cloud = false
     @ViewState private var password = ""
     @ViewState private var unlockError = ""
     @ViewState private var recoveryExport: ExportDocument?
@@ -45,7 +47,10 @@ struct WaraqaRoot: View {
             if next == .background { store.flush(); store.lock() }
             if next == .active { store.activity() }
         }
-        .onChange(of:store.locked) { _, locked in if locked { path = []; settings = false; query = ""; password = ""; recoveryExport = nil } }
+        .onChange(of:store.locked) { _, locked in if locked { path = []; settings = false; cloud = false; query = ""; password = ""; recoveryExport = nil } }
+        .onChange(of:store.loaded && !store.locked && invitations.invitation != nil, initial: true) { _, ready in
+            if ready && !settings { cloud = true }
+        }
         .onChange(of:store.isEncrypted) { _, encrypted in if encrypted && phase != .active { store.lock() } }
         .onReceive(timer) { _ in if Date().timeIntervalSince(store.lastActivity) >= 300 { store.lock() } }
         .alert(L("تنبيه"),isPresented:Binding(get:{ store.error != nil && store.loaded },set:{ if !$0 { store.error = nil } })) { Button(L("حسنًا"),role:.cancel) {} } message: { Text(store.error ?? "") }
@@ -85,7 +90,14 @@ struct WaraqaRoot: View {
             .searchable(text:$query,prompt:L("ابحث في ملاحظاتك…"))
             .toolbar {
                 ToolbarItem(placement:.topBarLeading) { filterMenu }
-                ToolbarItem(placement:.topBarTrailing) { Button { settings = true } label: { Image(systemName:"gearshape") }.accessibilityLabel(L("الإعدادات")) }
+                ToolbarItemGroup(placement:.topBarTrailing) {
+                    Button { cloud = true } label: {
+                        HStack(spacing:5) { Image(systemName:"icloud"); Text("iCloud").font(.subheadline) }
+                    }
+                        .accessibilityLabel(plusText("iCloud notes", "ملاحظات iCloud"))
+                        .accessibilityIdentifier("cloud.workspace")
+                    Button { settings = true } label: { Image(systemName:"gearshape") }.accessibilityLabel(L("الإعدادات"))
+                }
             }
             .safeAreaInset(edge:.bottom) {
                     HStack(spacing:16) {
@@ -107,6 +119,14 @@ struct WaraqaRoot: View {
             }
             .navigationDestination(for:String.self) { id in NoteEditor(noteID:id,language:language) }
             .sheet(isPresented:$settings) { SettingsView() }
+            .sheet(isPresented:$cloud) {
+                NavigationStack {
+                    CloudWorkspaceView(openOnAppear:true)
+                        .toolbar {
+                            ToolbarItem(placement:.confirmationAction) { Button(L("تم")) { cloud = false } }
+                        }
+                }
+            }
         }
     }
     private var filterMenu: some View {

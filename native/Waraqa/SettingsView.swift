@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @EnvironmentObject private var store: NotebookStore
+    @EnvironmentObject private var invitations: CloudShareInbox
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var language = "system"
     @AppStorage(BackupExportHistory.defaultsKey) private var lastBackupExport = 0.0
@@ -26,6 +27,7 @@ struct SettingsView: View {
     @ViewState private var folderToRemove: NoteFolder?
     @ViewState private var showFolderRemoval = false
     @ViewState private var information = false
+    @ViewState private var showInvitation = false
     private var appVersion: String {
         let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "—"
         let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "—"
@@ -35,7 +37,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Label { VStack(alignment:.leading,spacing:5) { Text(L("أفكارك، لك وحدك")).font(.headline); Text(L("مساحة مجانية ومفتوحة المصدر، محفوظة على جهازك.")).font(.caption).foregroundStyle(.secondary) } } icon: { Image(systemName:"leaf.fill").foregroundStyle(Color.waraqaGreen) }
+                    Label { VStack(alignment:.leading,spacing:5) { Text(L("أفكارك، لك وحدك")).font(.headline); Text(plusText("Your local notebook is free and stays on this iPhone.", "دفترك المحلي مجاني ويظل محفوظًا على هذا الآيفون.")).font(.caption).foregroundStyle(.secondary) } } icon: { Image(systemName:"leaf.fill").foregroundStyle(Color.waraqaGreen) }
                 }
                 Section {
                     Picker(AppLanguage.isArabic ? "لغة التطبيق" : "App language", selection: $language) {
@@ -64,10 +66,18 @@ struct SettingsView: View {
                     Button { newFolder = ""; folderPrompt = true } label: { Label(L("مجلد جديد"),systemImage:"folder.badge.plus") }
                 }
                 Section {
+                    NavigationLink {
+                        CloudWorkspaceView()
+                    } label: {
+                        Label("Thought Meadow Plus", systemImage: "icloud")
+                    }
+                } footer: {
+                    Text(plusText("Optional iCloud notes and shared checklists.", "ملاحظات iCloud وقوائم مشتركة اختيارية."))
+                }
+                Section {
                     Button { information = true } label: { Label(L("عن ورقة والخصوصية"),systemImage:"info.circle") }
                     Link(destination:URL(string:"mailto:allaw.68@gmail.com?subject=Thought Meadow%20Support")!) { Label(L("المساعدة والملاحظات"),systemImage:"envelope") }
                     HStack { Text(L("الإصدار")); Spacer(); Text(appVersion).foregroundStyle(.secondary).monospacedDigit() }
-                    Text(L("المزامنة والقوائم المشتركة مخططة لخدمة اختيارية لاحقًا. لا توجد مدفوعات أو اشتراكات في هذا الإصدار.")).font(.caption).foregroundStyle(.secondary)
                 }
                 if store.notebook.notes.contains(where:\.sample) { Section { Button(L("إزالة الملاحظات التجريبية"),role:.destructive) { removeSamples = true } } footer: { Text(L("تُنقل الأمثلة، بما فيها الأمثلة المعدّلة، إلى المحذوفات. ملاحظاتك الجديدة تبقى كما هي.")) } }
             }
@@ -75,6 +85,10 @@ struct SettingsView: View {
             // Settings state and the note editor's navigation stay outside this identity.
             .id(AppLanguage.isArabic)
             .navigationTitle(L("إعدادات مساحتك")).navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $showInvitation) { CloudWorkspaceView() }
+            .onChange(of: invitations.invitation?.share.recordID, initial: true) { _, invitation in
+                if invitation != nil { showInvitation = true }
+            }
             .toolbar { ToolbarItem(placement:.confirmationAction) { Button(L("تم")) { dismiss() } } }
             .fileExporter(isPresented:$exporter,document:document,contentType:.json,defaultFilename:"thought-meadow-backup.json") { result in
                 BackupExportHistory.record(result)
@@ -128,11 +142,11 @@ struct SettingsView: View {
     private var informationView: some View {
         NavigationStack {
             List {
-                Section(L("مساحة لأفكارك")) { Text(L("ورقة تطبيق ملاحظات عربي أصلي لـ iPhone، مجاني ومفتوح المصدر برخصة MIT. لا يحتاج إلى حساب أو اتصال بالإنترنت.")) }
-                Section(L("البيانات")) { Text(L("لا يرسل التطبيق الملاحظات أو كلمات المرور إلى خادم، ولا يحتوي على أدوات تتبّع أو إعلانات أو مكتبات خارجية. عند التصدير تختار أنت أين يُحفظ الملف، وقد تختار خدمة سحابية من تطبيق الملفات.")) }
+                Section(L("مساحة لأفكارك")) { Text(plusText("Thought Meadow is open source under the MIT license. The free local notebook works offline without an account.", "مرج الأفكار مفتوح المصدر برخصة MIT. يعمل الدفتر المحلي المجاني دون إنترنت أو حساب.")) }
+                Section(L("البيانات")) { Text(plusText("Local notes stay on this iPhone. Optional Plus items use your iCloud. Only invited participants can access the checklists you share. Apple handles billing. The app includes no ads or analytics.", "تبقى الملاحظات المحلية على هذا الآيفون. تُحفظ عناصر Plus الاختيارية في iCloud الخاص بك. لا يطّلع على القوائم التي تشاركها إلا المدعوون. تدير Apple الفوترة. التطبيق بلا إعلانات أو تحليلات.")) }
                 Section(L("القفل والتخزين")) { Text(L("قبل تفعيل القفل، ملفات البيانات قابلة للقراءة داخل مساحة التطبيق وتخضع لحماية iOS. القفل الاختياري يستخدم AES-256-GCM واشتقاق مفتاح PBKDF2-SHA-256 مع ٦٠٠ ألف دورة. المفتاح يبقى في الذاكرة أثناء الفتح. لا يحمي القفل جهازًا مخترقًا.")) }
                 Section(L("نسخ احتياطية")) { Text(L("ملاحظاتك غير مشمولة بنسخ iPhone الاحتياطية التلقائية. حذف التطبيق قد يحذف ملاحظاتك. صدّر نسخة دورية عبر تطبيق الملفات واحتفظ بها خارج هذا الجهاز؛ احتفظ بكلمة مرور النسخة المشفرة. النسخة المحلية السابقة ليست بديلًا عن نسخة خارج الجهاز.")) }
-                Section(L("إصدار أول")) { Text(L("لم يخضع التطبيق لتدقيق أمني مستقل بعد. المزامنة والقوائم المشتركة والاشتراك ليست متاحة حاليًا.")) }
+                Section(plusText("Security", "الأمان")) { Text(plusText("The app has not had an independent security audit. The local password lock applies to the local notebook.", "لم يخضع التطبيق لتدقيق أمني مستقل. ينطبق قفل كلمة المرور المحلي على الدفتر المحلي.")) }
                 Section("MIT License") { Text("Copyright © 2026 Waraqa contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies, subject to retaining this notice and the MIT license.\n\nTHE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND. See the full LICENSE in the source distribution.").font(.caption).environment(\.layoutDirection,.leftToRight) }
             }.navigationTitle(L("عن ورقة والخصوصية")).navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement:.confirmationAction) { Button(L("تم")) { information = false } } }
         }

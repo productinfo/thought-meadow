@@ -1,8 +1,16 @@
 # Thought Meadow native iPhone app
 
-This directory contains the browsable SwiftUI source, Xcode project, app assets, privacy manifest and native checks for Thought Meadow. The main branch includes maintenance changes that may not yet be in an App Store release. The code is under MIT. Development was AI-assisted. No account, analytics, ads or developer server is included.
+This directory contains the browsable SwiftUI source, Xcode project, app assets, privacy manifest and native checks for Thought Meadow. The main branch includes maintenance changes that may not yet be in an App Store release. The code is under MIT. The free local notebook requires no account. The app has no analytics, ads or developer-operated notes server. The optional Plus workspace uses iCloud.
 
 [App Store](https://apps.apple.com/us/app/thought-meadow-private-notes/id6825094170) · [Support and privacy](https://alawyadnan.github.io/thought-meadow/)
+
+## Thought Meadow Plus — 1.1.0 release candidate
+
+Plus adds a separate, optional iCloud workspace. A visible iCloud button on the main notebook screen opens it directly; Settings retains Plus subscription management. A verified StoreKit subscription allows creating and editing owned iCloud notes and starting private checklist shares. Invited participants can join for free. Users can copy individual notes from an unencrypted local notebook into iCloud, and save a local copy of a cloud item. Reopening or refreshing the workspace fetches the latest saved version. CloudKit revision checks prevent stale edits from overwriting concurrent changes.
+
+App Store Connect is configured for US $5.00 monthly with a one-week introductory trial for eligible customers, localized across 175 storefronts. The StoreKit file is for testing. App Store Connect controls the actual offer, price and eligibility. The local notebook and its password lock are independent of the iCloud workspace. See [Plus release checks](Tests/PlusReleaseChecks.md) for required StoreKit, device and CloudKit verification.
+
+On 11 November 2026, build 8, the monthly product and its group were added to one App Store Connect draft submission. The owner reported that the build 8 TestFlight trial and fictional iCloud note save/reopen succeeded. Build 9 improves home-screen access and passed English/Arabic simulator navigation; it was archived and uploaded successfully on 11 November at 20:16 Asia/Riyadh. Build 8 remains in the unsubmitted review draft until the new build is selected. They have not been sent to App Review. CloudKit schema `MeadowItem.encryptedContent` (Encrypted Bytes) was deployed to Production with no public-database grants for this record type. Cross-device sharing and sandbox purchase lifecycle checks remain pending.
 
 ## Feedback maintenance — 3 November 2026 (unreleased)
 
@@ -10,7 +18,7 @@ Arabic search now ignores harakat in both the query and searchable title/body/ta
 
 Import completion reports the actual added notes and newly created folders after the notebook is saved, keeping existing notes and imported Archive/Trash states. The existing duplicate-import warning remains.
 
-The 21 targeted feedback checks, 26 native checks and 14 checklist checks passed on macOS. Unsigned iOS and Simulator builds passed. Interactive UI verification of these changes and the existing physical-iPhone editor/VoiceOver cases remain pending. These changes have not been uploaded as a new App Store update.
+The 21 targeted feedback checks, 26 native checks and 14 checklist checks passed on macOS. Unsigned iOS and Simulator builds passed. Interactive UI verification of these changes and the existing physical-iPhone editor/VoiceOver cases remain pending. These changes are included in build 1.1.0 (8), uploaded on 10 November 2026.
 
 ```sh
 xcrun swiftc -parse-as-library -O -module-cache-path /tmp/ThoughtMeadowFeedbackCache Waraqa/Models.swift Waraqa/VaultCrypto.swift Waraqa/NotebookStore.swift Tests/FeedbackChecks.swift -o /tmp/thought-meadow-feedback-checks
@@ -48,7 +56,7 @@ The scale checks create 500 fictional notes and verify save/reopen, search, tag 
 
 ## Storage and encryption
 
-Notes are stored locally using atomic writes and iOS complete file protection. Optional notebook encryption uses AES-256-GCM with PBKDF2-SHA-256 and 600,000 iterations. A password cannot be recovered. Notes are excluded from automatic device backups: export copies regularly through Files and keep them outside the device; deleting the app can delete local notes. The app has not had an independent security audit. Sync, shared lists and subscriptions are not implemented in this release.
+Notes are stored locally using atomic writes and iOS complete file protection. Optional notebook encryption uses AES-256-GCM with PBKDF2-SHA-256 and 600,000 iterations. A password cannot be recovered. Notes are excluded from automatic device backups: export copies regularly through Files and keep them outside the device; deleting the app can delete local notes. The app has not had an independent security audit. The 1.1.0 candidate adds optional iCloud notes, shared checklists and a StoreKit subscription. They remain under verification and are not in the public 1.0.3 release.
 
 
 ## Checklist and language maintenance — 24 October 2026
